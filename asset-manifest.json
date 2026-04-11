@@ -1,13 +1,13 @@
 {
   "files": {
     "main.css": "/kthp/static/css/main.95b37821.css",
-    "main.js": "/kthp/static/js/main.c4b75fee.js",
+    "main.js": "/kthp/static/js/main.12df4832.js",
     "index.html": "/kthp/index.html",
     "main.95b37821.css.map": "/kthp/static/css/main.95b37821.css.map",
-    "main.c4b75fee.js.map": "/kthp/static/js/main.c4b75fee.js.map"
+    "main.12df4832.js.map": "/kthp/static/js/main.12df4832.js.map"
   },
   "entrypoints": [
     "static/css/main.95b37821.css",
-    "static/js/main.c4b75fee.js"
+    "static/js/main.12df4832.js"
   ]
 }
