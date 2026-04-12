@@ -1,8 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { formatPrice } from "../data/products";
 
-// THÊM onClearCart VÀO ĐÂY SẾP NHÉ
-const CartDrawer = ({ cart, onClose, onRemove, onUpdateQty, isLoggedIn, onRequestLogin, onClearCart }) => {
+const CartDrawer = ({ cart, onClose, onRemove, onUpdateQty, isLoggedIn, onRequestLogin, onClearCart, onPlaceOrder }) => {
   const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
   const [step, setStep] = useState(0); 
@@ -16,17 +15,31 @@ const CartDrawer = ({ cart, onClose, onRemove, onUpdateQty, isLoggedIn, onReques
   };
 
   const handleClose = () => {
-    // LOGIC DỌN GIỎ HÀNG TẠI ĐÂY
     if (step === 3 && onClearCart) {
-      onClearCart(); // Nếu đã chốt đơn xong thì xóa sạch giỏ hàng
+      onClearCart(); 
     }
     setStep(0); 
     onClose();
   };
 
   const handleCheckoutClick = () => {
+    // ÉP BUỘC ĐĂNG NHẬP TRƯỚC KHI THANH TOÁN SẾP NHÉ
+    if (!isLoggedIn) { 
+      onRequestLogin(); // Bật bảng Đăng nhập / Đăng ký
+      return;           // Chặn lại, không cho đi tiếp
+    }
+    
+    // Đã đăng nhập thì cho qua Bước 1
     setStep(1); 
   };
+
+  const handleFinalConfirm = () => {
+    // Gọi hàm lưu đơn hàng lên Admin
+    if (onPlaceOrder) {
+      onPlaceOrder({ ...shippingInfo, id: orderId });
+    }
+    setStep(3); // Chuyển sang màn hình hóa đơn
+  }
 
   return (
     <div style={styles.overlay} onClick={handleClose}>
@@ -57,6 +70,9 @@ const CartDrawer = ({ cart, onClose, onRemove, onUpdateQty, isLoggedIn, onReques
                   <img src={item.image} alt={item.name} style={styles.itemImg} />
                   <div style={{ flex: 1 }}>
                     <div style={styles.itemName}>{item.name}</div>
+                    <div style={{fontSize: "12px", color: "#666", marginBottom: "4px"}}>
+                      Size: <strong>{item.size || "Mặc định"}</strong>
+                    </div>
                     <div style={styles.itemPrice}>{formatPrice(item.price)}</div>
                     <div className="d-flex align-items-center gap-2 mt-2">
                       <button style={styles.qtyBtn} onClick={() => onUpdateQty(item.id, item.qty - 1)}>-</button>
@@ -122,16 +138,18 @@ const CartDrawer = ({ cart, onClose, onRemove, onUpdateQty, isLoggedIn, onReques
             </div>
             <div className="d-flex gap-2">
               {step === 0 && <button style={styles.mainBtn} onClick={handleCheckoutClick}>TIẾP TỤC THANH TOÁN</button>}
+              
               {step === 1 && (
                 <>
                   <button style={styles.subBtn} onClick={() => setStep(0)}>QUAY LẠI</button>
                   <button style={{...styles.mainBtn, opacity: (!shippingInfo.name || !shippingInfo.phone || !shippingInfo.address) ? 0.5 : 1}} onClick={() => setStep(2)} disabled={!shippingInfo.name || !shippingInfo.phone || !shippingInfo.address}>XÁC NHẬN ĐỊA CHỈ</button>
                 </>
               )}
+              
               {step === 2 && (
                 <>
                   <button style={styles.subBtn} onClick={() => setStep(1)}>SỬA LẠI</button>
-                  <button style={styles.mainBtn} onClick={() => setStep(3)}>CHỐT ĐƠN NGAY</button>
+                  <button style={styles.mainBtn} onClick={handleFinalConfirm}>CHỐT ĐƠN NGAY</button>
                 </>
               )}
             </div>
